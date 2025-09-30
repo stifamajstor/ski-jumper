@@ -1,0 +1,1527 @@
+# Ski Jump Multiplayer - Product Requirements Document & Development Plan
+
+## Table of Contents
+1. [Product Overview](#product-overview)
+2. [Core Features](#core-features)
+3. [Technical Requirements](#technical-requirements)
+4. [User Stories](#user-stories)
+5. [Game Mechanics Specification](#game-mechanics-specification)
+6. [Multiplayer Architecture](#multiplayer-architecture)
+7. [UI/UX Requirements](#uiux-requirements)
+8. [Development Plan](#development-plan)
+9. [Testing Strategy](#testing-strategy)
+10. [Future Enhancements](#future-enhancements)
+
+---
+
+## Product Overview
+
+### Vision
+A retro-style, multiplayer ski jump game that captures the nostalgia of classic flash games while adding modern real-time multiplayer capabilities. Players take turns performing ski jumps while others spectate, with a persistent scoreboard creating competitive tension.
+
+### Target Audience
+- Casual gamers (ages 18-45)
+- Retro gaming enthusiasts
+- Groups looking for quick, turn-based multiplayer experiences
+- Players who enjoy skill-based timing mechanics
+
+### Core Value Proposition
+- Simple to learn, difficult to master timing mechanics
+- Social multiplayer experience with spectating
+- Retro aesthetic with modern performance
+- No installation required (web-based)
+
+---
+
+## Core Features
+
+### Must-Have (MVP)
+
+#### 1. Single Player Mode
+- Practice mode without multiplayer
+- Full ski jump mechanics
+- Local high score tracking
+- Immediate gameplay without waiting
+
+#### 2. Room-Based Multiplayer
+- Create/join room functionality
+- Room codes for easy sharing
+- 2-8 players per room
+- Automatic turn rotation
+- Player ready system
+
+#### 3. Core Gameplay
+- Three-phase jump system (approach, takeoff, flight)
+- Mouse-based controls
+- Physics-based flight mechanics
+- Distance scoring
+- Pixel art visual style
+
+#### 4. Live Spectating
+- Real-time view of active player's jump
+- Synchronized game state across all clients
+- Smooth animation replication
+
+#### 5. Scoreboard
+- Persistent display during gameplay
+- Real-time updates
+- Player rankings
+- Current turn indicator
+
+#### 6. Basic UI
+- Main menu
+- Room lobby
+- In-game HUD
+- Results screen
+
+### Should-Have (Phase 2)
+
+#### 7. Enhanced Scoring
+- Style points for optimal flight angle
+- Perfect timing bonuses
+- Combo multipliers for consistency
+
+#### 8. Player Customization
+- Username colors
+- Simple avatar selection
+- Country flags
+
+#### 9. Social Features
+- Quick emote reactions (👍, 🔥, 😮)
+- End-of-round highlights
+
+#### 10. Audio System
+- Wind sounds during flight
+- Landing impact sounds
+- Crowd reactions
+- Background music (toggle-able)
+
+### Nice-to-Have (Phase 3)
+
+#### 11. Advanced Features
+- Tournament mode (elimination rounds)
+- Replay system
+- Ghost skiers (previous best runs)
+- Weather conditions affecting physics
+- Multiple ski jump hills (difficulty levels)
+
+#### 12. Persistence
+- Account system (optional)
+- Career statistics
+- Achievement system
+- Global leaderboards
+
+---
+
+## Technical Requirements
+
+### Frontend Technology Stack
+
+#### Core Framework
+- **Vue 3** (Composition API)
+  - Reactive UI components
+  - State management with Pinia
+  - Vue Router for navigation
+
+#### Game Rendering
+- **PixiJS v7+**
+  - WebGL rendering with Canvas fallback
+  - Sprite management
+  - Particle effects
+  - Image smoothing disabled for pixel art
+
+#### Physics Engine
+- **Matter.js v0.19+**
+  - 2D rigid body physics
+  - Gravity and drag simulation
+  - Custom air resistance calculations
+
+#### Networking
+- **Socket.io-client v4+**
+  - WebSocket communication
+  - Automatic reconnection
+  - Event-based messaging
+
+#### Audio
+- **Howler.js v2+**
+  - Cross-browser audio support
+  - Sound sprite management
+  - Volume control
+
+#### Build Tools
+- **Vite**
+  - Fast development server
+  - Optimized production builds
+  - Hot module replacement
+
+### Backend Technology Stack
+
+#### Server Framework
+- **Node.js v18+**
+- **Express.js v4+**
+  - REST API endpoints
+  - Static file serving
+
+#### Real-time Communication
+- **Socket.io v4+**
+  - WebSocket server
+  - Room management
+  - Event broadcasting
+
+#### State Management
+- **Redis v7+** (optional for MVP, required for scale)
+  - Room state storage
+  - Session management
+  - Leaderboard caching
+
+#### Database (Phase 2+)
+- **PostgreSQL** or **MongoDB**
+  - User accounts
+  - Statistics tracking
+  - Historical game data
+
+### Infrastructure Requirements
+
+#### Hosting
+- **Frontend**: Vercel, Netlify, or Cloudflare Pages
+- **Backend**: Railway, Render, or DigitalOcean
+- **Redis**: Upstash or Redis Cloud
+
+#### Performance Targets
+- Initial load time: < 3 seconds
+- Game loop: 60 FPS stable
+- Network latency: < 100ms for same region
+- Support 50+ concurrent rooms
+
+#### Browser Support
+- Chrome 90+
+- Firefox 88+
+- Safari 14+
+- Edge 90+
+- Mobile browsers (iOS Safari 14+, Chrome Mobile 90+)
+
+### Security Requirements
+- Input validation on all client data
+- Rate limiting on room creation
+- Anti-cheat validation (server-side physics verification)
+- XSS protection
+- CORS configuration
+- No sensitive data in WebSocket messages
+
+---
+
+## User Stories
+
+### As a New Player
+1. I want to quickly start a practice game so I can learn the controls
+2. I want clear visual instructions so I know when to click
+3. I want immediate feedback on my performance so I can improve
+4. I want to see my distance after each jump so I can track progress
+
+### As a Room Host
+1. I want to create a room with a shareable code so friends can join easily
+2. I want to see who's in the lobby so I know when everyone's ready
+3. I want to start the game when all players are ready
+4. I want to kick inactive players if needed
+
+### As a Room Participant
+1. I want to join a room via a code so I can play with friends
+2. I want to see the turn order so I know when I'm jumping
+3. I want to watch other players' jumps in real-time so I stay engaged
+4. I want to see the scoreboard at all times so I know my standing
+
+### As a Competitive Player
+1. I want to see detailed scoring breakdown so I understand what I did well
+2. I want to retry immediately after a bad jump so I can improve
+3. I want to see statistics across multiple games so I can track improvement
+4. I want fair play guaranteed so timing/physics can't be cheated
+
+### As a Casual Player
+1. I want games to be quick (under 10 minutes) so I can play during breaks
+2. I want to react with emotes so I can celebrate/commiserate with others
+3. I want the game to be fun to watch so downtime is entertaining
+4. I want to leave and rejoin rooms without disrupting the game
+
+---
+
+## Game Mechanics Specification
+
+### Phase 1: Approach (Ramp Descent)
+
+#### Behavior
+- Skier starts at top of ramp
+- Automatically slides down gaining speed
+- Speed formula: `velocity = sqrt(2 * gravity * height * friction_coefficient)`
+- Duration: 2-3 seconds
+
+#### Visual Feedback
+- Speed indicator (optional speedometer)
+- Skier sprite animates (skiing motion)
+- Camera follows skier down ramp
+
+#### Player Action
+- None (passive phase)
+- Builds anticipation for takeoff
+
+### Phase 2: Takeoff
+
+#### Timing Window
+- **Optimal Zone**: Last 0.3 seconds before ramp end
+- **Perfect Click**: Within 0.05s of optimal moment
+- **Good Click**: Within 0.15s of optimal moment
+- **Poor Click**: Outside 0.15s window
+
+#### Click Mechanics
+- First mouse click releases the skier from crouch
+- Timing determines launch angle and power
+- Too early: Shallow angle, reduced distance
+- Perfect: Optimal angle (15-20°), maximum distance potential
+- Too late: Steep angle, nose dive risk
+
+#### Physics Calculation
+```
+launch_angle = base_angle + (timing_score * angle_modifier)
+launch_velocity = approach_velocity * timing_multiplier
+timing_multiplier = 0.7 to 1.0 (based on click accuracy)
+```
+
+#### Visual Feedback
+- "PERFECT!" text for perfect timing
+- "GOOD" for acceptable timing
+- Flash effect on takeoff
+- Angle indicator briefly displayed
+
+### Phase 3: Flight
+
+#### Mouse Control Mechanics
+- Mouse Y-position maps to skier body angle
+- Range: -45° (nose up) to +45° (nose down)
+- Smooth interpolation (no instant angle changes)
+- Neutral position (mouse center): ~10° optimal angle
+
+#### Aerodynamics Formula
+```
+lift = velocity² * angle_factor * lift_coefficient
+drag = velocity² * (1 + abs(angle_deviation_from_optimal))
+vertical_velocity += (gravity - lift) * delta_time
+horizontal_velocity -= drag * delta_time
+```
+
+#### Optimal Flight Strategy
+- Maintain slight nose-down angle (5-15°)
+- Too steep up: High drag, stall quickly
+- Too steep down: Fast descent, early landing
+- Adjust dynamically as velocity decreases
+
+#### Flight Duration
+- Typical flight: 3-5 seconds
+- Affected by takeoff quality and angle control
+
+#### Visual Effects
+- Wind particle effects
+- Speed lines when moving fast
+- Body angle visually matches mouse position
+- Distance counter updates in real-time
+
+### Phase 4: Landing
+
+#### Landing Detection
+- Collision with ground slope
+- Calculate landing point distance from takeoff
+- Landing angle affects final score
+
+#### Landing Quality
+- **Perfect Landing**: Skis parallel to ground (±10°)
+- **Good Landing**: ±20° angle
+- **Crash**: >30° angle (lose distance bonus)
+
+#### Scoring Calculation
+```
+base_score = distance_meters
+style_bonus = perfect_takeoff_bonus + flight_stability_bonus + landing_bonus
+final_score = base_score * (1 + style_bonus)
+
+perfect_takeoff_bonus: 0-20%
+flight_stability_bonus: 0-15% (based on angle variance)
+landing_bonus: 0-10%
+```
+
+### Control Scheme
+
+#### Mouse Controls
+- **First Click**: Initiate takeoff (during ramp approach)
+- **Mouse Y-axis**: Control skier angle during flight
+- **No Click Required**: Landing is automatic
+
+#### Keyboard Alternative (Optional)
+- **Spacebar**: Initiate takeoff
+- **Up/Down Arrows**: Control angle
+
+#### Touch Controls (Mobile)
+- **Tap**: Initiate takeoff
+- **Drag Y-axis**: Control angle
+
+### Physics Constants
+
+```javascript
+const PHYSICS_CONFIG = {
+  gravity: 9.81,              // m/s²
+  airDensity: 1.225,          // kg/m³
+  skierMass: 70,              // kg
+  liftCoefficient: 0.8,
+  dragCoefficient: 0.6,
+  optimalAngle: 10,           // degrees
+  rampHeight: 100,            // meters
+  rampAngle: 35,              // degrees
+  frictionCoefficient: 0.05,
+  windSpeed: 0,               // m/s (can be randomized later)
+};
+```
+
+---
+
+## Multiplayer Architecture
+
+### Network Protocol
+
+#### Client-Server Communication
+
+**Connection Flow:**
+```
+1. Client connects via WebSocket
+2. Server assigns unique socket ID
+3. Client authenticates (username, optional token)
+4. Server sends available rooms or creates new one
+5. Client joins room, receives current state
+6. Game loop begins
+```
+
+#### Event Types
+
+**Client → Server Events:**
+
+```javascript
+// Room Management
+'create_room': { playerName, maxPlayers, isPrivate }
+'join_room': { roomCode, playerName }
+'leave_room': { roomId }
+'player_ready': { roomId, playerId }
+'kick_player': { roomId, targetPlayerId }
+
+// Gameplay
+'start_jump': { roomId, timestamp }
+'takeoff_click': { roomId, timing, velocity }
+'flight_update': { roomId, position, angle, velocity, timestamp }
+'landing': { roomId, distance, landingAngle, styleScore }
+
+// Social
+'send_emote': { roomId, emoteType }
+'chat_message': { roomId, message }
+```
+
+**Server → Client Events:**
+
+```javascript
+// Room Updates
+'room_created': { roomId, roomCode }
+'room_joined': { roomId, players, gameState }
+'player_joined': { playerId, playerName }
+'player_left': { playerId }
+'player_ready_status': { playerId, isReady }
+'game_starting': { countdown }
+
+// Game State
+'turn_started': { playerId, playerName }
+'jump_started': { playerId, timestamp }
+'flight_data': { playerId, position, angle, velocity }
+'jump_completed': { playerId, distance, score, breakdown }
+'scoreboard_update': { rankings }
+'game_ended': { finalRankings, mvp }
+
+// Errors
+'error': { code, message }
+'connection_lost': { reason }
+```
+
+### State Synchronization
+
+#### Server Authority Model
+- Server is authoritative for all game logic
+- Client sends inputs, server validates and broadcasts results
+- Prevents cheating through client manipulation
+
+#### State Reconciliation
+```javascript
+// Client prediction with server correction
+1. Client performs jump locally (immediate feedback)
+2. Client sends jump data to server
+3. Server validates physics (anti-cheat)
+4. Server broadcasts authoritative result
+5. If mismatch, client corrects display
+```
+
+#### Interpolation for Spectators
+```javascript
+// Smooth spectator experience
+1. Server sends position updates every 50-100ms
+2. Client interpolates between positions
+3. Results in smooth 60fps animation
+4. Lag compensation using timestamp data
+```
+
+### Room Management
+
+#### Room Structure
+```javascript
+{
+  roomId: 'uuid',
+  roomCode: '6-character code',
+  hostId: 'socket-id',
+  players: [
+    {
+      id: 'socket-id',
+      name: 'string',
+      isReady: boolean,
+      isConnected: boolean,
+      score: number,
+      hasJumped: boolean
+    }
+  ],
+  maxPlayers: 8,
+  gameState: 'lobby' | 'playing' | 'finished',
+  currentTurn: 'player-id',
+  turnOrder: ['player-id-1', 'player-id-2', ...],
+  round: number,
+  scoreboard: [...]
+}
+```
+
+#### Room Lifecycle
+1. **Lobby Phase**: Players join, ready up
+2. **Game Start**: Turn order randomized or based on join order
+3. **Turn Rotation**: Each player gets one jump per round
+4. **Round Complete**: All players jumped once
+5. **Multiple Rounds**: Optional (best of 3, best of 5)
+6. **Game End**: Final rankings, MVP announcement
+7. **Room Cleanup**: Auto-delete after 5 minutes of inactivity
+
+### Reconnection Handling
+
+#### Disconnection Scenarios
+- **Player Disconnects Mid-Game**:
+  - Turn skipped if active player
+  - 30-second grace period to reconnect
+  - After timeout, marked as DNF (Did Not Finish)
+  
+- **Spectator Disconnects**:
+  - Silently removed from room
+  - Can rejoin anytime before game ends
+
+- **Host Disconnects**:
+  - Host migrates to next player
+  - Or room closes if in lobby phase
+
+#### Reconnection Flow
+```javascript
+1. Client reconnects with stored roomId
+2. Server validates player identity
+3. Server sends current game state
+4. Client syncs to current turn
+5. Gameplay resumes
+```
+
+### Anti-Cheat Measures
+
+#### Server-Side Validation
+```javascript
+// All critical calculations on server
+validateJump(jumpData) {
+  // Check timing is physically possible
+  if (timing > maxApproachTime) return false;
+  
+  // Verify velocity matches ramp physics
+  expectedVelocity = calculateRampVelocity(rampHeight);
+  if (abs(jumpData.velocity - expectedVelocity) > threshold) {
+    return false;
+  }
+  
+  // Validate flight path follows physics
+  trajectory = simulateFlightPhysics(jumpData);
+  if (!trajectoryMatchesClientData(trajectory, jumpData.flightPath)) {
+    return false;
+  }
+  
+  return true;
+}
+```
+
+#### Cheat Detection
+- Impossible distances flagged
+- Timing manipulation detected
+- Repeated violations result in kick
+- Rate limiting on inputs
+
+### Scalability Considerations
+
+#### For MVP (50 concurrent rooms)
+- Single Node.js server instance
+- In-memory room state
+- No Redis required
+
+#### For Scale (500+ concurrent rooms)
+- Multiple Node.js instances behind load balancer
+- Redis for shared room state
+- Sticky sessions for WebSocket connections
+- Horizontal scaling of game servers
+
+---
+
+## UI/UX Requirements
+
+### Screen Flow
+
+```
+Main Menu
+  ├─ Single Player → Practice Game → Results → Main Menu
+  ├─ Multiplayer
+  │   ├─ Create Room → Room Lobby → Game → Results → Room Lobby
+  │   └─ Join Room → Enter Code → Room Lobby → Game → Results → Room Lobby
+  ├─ How to Play → Tutorial → Main Menu
+  ├─ Settings → Audio/Graphics Options → Main Menu
+  └─ Quit
+```
+
+### Main Menu Design
+
+#### Layout
+- Retro pixel art background (ski slope scene)
+- Large title logo (pixelated font)
+- Centered button stack
+- Version number in corner
+- Mute button (top-right)
+
+#### Buttons
+1. **Single Player** (Practice Mode)
+2. **Create Room** (Start Multiplayer)
+3. **Join Room** (Enter Code)
+4. **How to Play** (Tutorial)
+5. **Settings** (Audio, Graphics)
+
+#### Responsive Design
+- Desktop: 1280x720 minimum
+- Tablet: Stacked vertical layout
+- Mobile: Full-screen buttons, larger touch targets
+
+### Room Lobby Interface
+
+#### Components
+
+**Player List Panel** (Left Side)
+- Grid/list of player cards
+- Each card shows:
+  - Player name
+  - Ready status (✓ or ⏳)
+  - Host indicator (⭐)
+  - Kick button (host only)
+
+**Room Info Panel** (Right Side)
+- Room code (large, copyable)
+- Share link button
+- Max players indicator (5/8)
+- Game settings preview
+
+**Chat/Emote Area** (Bottom)
+- Quick emote buttons
+- Optional text chat (Phase 2)
+
+**Start Game Button** (Center Bottom)
+- Only visible to host
+- Enabled when all players ready
+- Shows countdown when clicked
+
+#### Visual Feedback
+- Green checkmark for ready players
+- Pulsing animation for "Waiting..."
+- New player join: slide-in animation
+- Player leave: fade-out animation
+
+### In-Game HUD
+
+#### Layout (During Your Turn)
+
+```
+┌─────────────────────────────────────────────┐
+│ [Speed: 87 km/h]         [Distance: 0m]     │ ← Top Bar
+├─────────────────────────────────────────────┤
+│                                             │
+│            [Game Canvas - PixiJS]           │
+│                                             │
+│         "CLICK TO TAKEOFF!"                 │
+│                                             │
+├─────────────────────────────────────────────┤
+│ Player1: 98.5m  [YOU]                       │ ← Scoreboard
+│ Player2: 95.2m                              │   (Side or Bottom)
+│ Player3: 92.1m                              │
+└─────────────────────────────────────────────┘
+```
+
+#### Layout (Spectating)
+
+```
+┌─────────────────────────────────────────────┐
+│ Now Jumping: Player2        [Distance: 0m] │
+├─────────────────────────────────────────────┤
+│                                             │
+│            [Spectator View Canvas]          │
+│                                             │
+│          "Your turn in 2 players"           │
+│                                             │
+├─────────────────────────────────────────────┤
+│ [👍] [🔥] [😮]  ← Quick Reaction Emotes     │
+│                                             │
+│ Player1: 98.5m                              │
+│ ▶ Player2: ...  (jumping now)              │
+│ Player3: 92.1m                              │
+│ 🫵 YOU: (waiting)                           │
+└─────────────────────────────────────────────┘
+```
+
+#### HUD Elements
+
+**Speed Indicator**
+- Updates in real-time during approach
+- Color-coded: Green (optimal), Yellow (okay), Red (poor)
+
+**Distance Counter**
+- Displays current distance during flight
+- Final distance highlighted on landing
+
+**Instruction Text**
+- Phase-specific prompts
+- "CLICK TO TAKEOFF!" (during approach)
+- "Control with mouse!" (during flight)
+- Fades after first use (learned behavior)
+
+**Turn Indicator**
+- "YOUR TURN!" banner when active
+- "Next up: [You]" when waiting
+- Turn order preview
+
+**Timer** (Optional)
+- 20-second turn limit
+- Countdown when under 5 seconds
+- Auto-jump if timeout
+
+### Results Screen
+
+#### Post-Jump Summary (Individual)
+- Large distance number (center)
+- Score breakdown:
+  - Base distance: 95.5m
+  - Takeoff bonus: +5%
+  - Flight style: +8%
+  - Landing bonus: +3%
+  - **Total: 102.7m**
+- Performance rating (⭐⭐⭐⭐☆)
+- Comparison to personal best
+- "Next Player" button (spectators)
+- "Continue" button (after your jump)
+
+#### End of Game Results
+- Final rankings (1st, 2nd, 3rd podium)
+- Individual best jumps listed
+- MVP award (best average/most consistent)
+- "Play Again" button
+- "Return to Lobby" button
+- "Leave Room" button
+
+### Accessibility Features
+
+#### Visual
+- High contrast mode option
+- Colorblind-friendly palette
+- Adjustable UI scale (80%, 100%, 120%)
+- Screen reader support for menus
+
+#### Audio
+- Volume sliders (Master, SFX, Music)
+- Mute toggle
+- Visual indicators for all audio cues
+
+#### Controls
+- Keyboard navigation for all menus
+- Keyboard alternative to mouse controls
+- Adjustable input sensitivity
+- Left-handed mode (Phase 2)
+
+### Responsive Breakpoints
+
+```css
+/* Desktop (default) */
+min-width: 1280px
+
+/* Laptop */
+max-width: 1279px, min-width: 1024px
+- Slightly smaller canvas
+- Compact scoreboard
+
+/* Tablet */
+max-width: 1023px, min-width: 768px
+- Vertical layout
+- Scoreboard below canvas
+- Larger touch targets
+
+/* Mobile */
+max-width: 767px
+- Full-screen canvas
+- Simplified HUD
+- Swipe controls for angle
+- Portrait orientation locked (optional)
+```
+
+### Animation & Transitions
+
+#### Menu Transitions
+- Screen fade: 200ms ease-in-out
+- Button hover: Scale 1.05, 100ms
+- Modal appearance: Slide up + fade, 300ms
+
+#### In-Game Animations
+- Takeoff flash: 150ms white flash
+- Perfect timing: Burst particles + text
+- Score popup: Slide up + fade out (1s)
+- Turn change: Smooth camera pan (500ms)
+
+#### Loading States
+- Room joining: Spinner with "Connecting..."
+- Game starting: 3-2-1 countdown animation
+- Player action: Pulsing indicator
+
+---
+
+## Development Plan
+
+### Phase 1: MVP Core (Weeks 1-6)
+
+#### Week 1: Project Setup & Single Player Foundation
+**Goals**: Basic game loop, physics, single player mode
+
+**Tasks**:
+- [ ] Initialize project (Vite + Vue 3 + TypeScript)
+- [ ] Set up PixiJS rendering pipeline
+- [ ] Create basic game canvas (1280x720)
+- [ ] Implement pixel art rendering (imageSmoothingEnabled = false)
+- [ ] Set up game loop (requestAnimationFrame @ 60fps)
+- [ ] Create basic ski slope background
+- [ ] Design skier sprite (pixelated, 32x32)
+- [ ] Implement sprite animation system
+
+**Deliverables**:
+- Running development environment
+- Canvas rendering skier sprite
+- Basic ski slope visual
+
+---
+
+#### Week 2: Core Game Mechanics
+**Goals**: Complete all three game phases
+
+**Tasks**:
+- [ ] Implement Phase 1: Ramp approach
+  - [ ] Velocity calculation
+  - [ ] Automatic sliding down ramp
+  - [ ] Speed indicator HUD
+- [ ] Implement Phase 2: Takeoff
+  - [ ] Mouse click detection
+  - [ ] Timing window calculation
+  - [ ] Launch angle/velocity calculation
+  - [ ] Visual feedback (PERFECT/GOOD/MISS)
+- [ ] Implement Phase 3: Flight
+  - [ ] Mouse Y-position tracking
+  - [ ] Skier angle control
+  - [ ] Gravity simulation
+  - [ ] Drag calculation
+  - [ ] Landing detection
+- [ ] Basic scoring system
+  - [ ] Distance measurement
+  - [ ] Simple scoring display
+
+**Deliverables**:
+- Fully playable single-player game
+- Basic scoring
+
+---
+
+#### Week 3: Physics & Polish
+**Goals**: Integrate Matter.js, refine feel
+
+**Tasks**:
+- [ ] Integrate Matter.js physics engine
+- [ ] Configure physics constants (gravity, drag, lift)
+- [ ] Fine-tune flight mechanics
+  - [ ] Adjust optimal angle range
+  - [ ] Balance aerodynamics formulas
+  - [ ] Test various velocity/angle combinations
+- [ ] Add visual effects
+  - [ ] Wind particles during flight
+  - [ ] Speed lines
+  - [ ] Landing dust cloud
+- [ ] Implement style scoring
+  - [ ] Takeoff timing bonus
+  - [ ] Flight stability calculation
+  - [ ] Landing quality bonus
+- [ ] Playtesting and balance tweaks
+
+**Deliverables**:
+- Polished single-player experience
+- Balanced physics
+- Complete scoring system
+
+---
+
+#### Week 4: Backend Infrastructure
+**Goals**: Multiplayer server foundation
+
+**Tasks**:
+- [ ] Set up Node.js + Express server
+- [ ] Configure Socket.io
+- [ ] Implement room management system
+  - [ ] Create room endpoint
+  - [ ] Join room logic
+  - [ ] Leave room logic
+  - [ ] Room code generation
+- [ ] Implement player session management
+- [ ] Set up room state data structures
+- [ ] Implement WebSocket events (all types)
+- [ ] Add basic error handling
+- [ ] Set up CORS and security basics
+- [ ] Create in-memory room storage (Map)
+- [ ] Implement room cleanup (inactive rooms)
+
+**Deliverables**:
+- Functional WebSocket server
+- Room create/join/leave working
+- Basic multiplayer infrastructure
+
+---
+
+#### Week 5: Frontend Multiplayer Integration
+**Goals**: Connect frontend to backend, implement lobby
+
+**Tasks**:
+- [ ] Install Socket.io-client
+- [ ] Create Vue composable for WebSocket connection
+- [ ] Set up Pinia store for multiplayer state
+- [ ] Implement main menu UI
+  - [ ] Single Player button
+  - [ ] Create Room button
+  - [ ] Join Room button
+- [ ] Build Create Room flow
+  - [ ] Room creation form
+  - [ ] Receive room code
+  - [ ] Navigate to lobby
+- [ ] Build Join Room flow
+  - [ ] Code input modal
+  - [ ] Connection handling
+  - [ ] Error feedback
+- [ ] Design Room Lobby UI
+  - [ ] Player list component
+  - [ ] Ready status toggles
+  - [ ] Room code display (copyable)
+  - [ ] Start game button (host only)
+- [ ] Implement lobby WebSocket events
+  - [ ] Player join/leave updates
+  - [ ] Ready status sync
+  - [ ] Game start trigger
+
+**Deliverables**:
+- Working room creation/joining
+- Functional lobby with ready system
+- Host can start game
+
+---
+
+#### Week 6: Turn-Based Gameplay & Spectating
+**Goals**: Implement multiplayer game loop
+
+**Tasks**:
+- [ ] Implement turn order system (server)
+- [ ] Implement turn rotation logic (server)
+- [ ] Build turn indicator UI (client)
+- [ ] Implement active player game loop
+  - [ ] Send jump_started event
+  - [ ] Send flight_update events (every 100ms)
+  - [ ] Send landing event with final score
+- [ ] Implement spectator mode
+  - [ ] Receive and render other player's jump
+  - [ ] Smooth interpolation between updates
+  - [ ] Display "waiting for turn" UI
+- [ ] Build live scoreboard component
+  - [ ] Real-time score updates
+  - [ ] Ranking calculation
+  - [ ] Highlight current player
+- [ ] Implement game end flow
+  - [ ] Final rankings screen
+  - [ ] Return to lobby option
+- [ ] Server-side physics validation
+  - [ ] Validate takeoff timing
+  - [ ] Verify flight trajectory
+  - [ ] Flag impossible scores
+- [ ] Basic anti-cheat implementation
+
+**Deliverables**:
+- **Complete MVP multiplayer game**
+- Turn-based gameplay working
+- Live spectating functional
+- Scoreboard updating in real-time
+
+---
+
+### Phase 2: Polish & Enhancement (Weeks 7-10)
+
+#### Week 7: Audio System
+**Goals**: Add sound effects and music
+
+**Tasks**:
+- [ ] Integrate Howler.js
+- [ ] Source/create audio assets
+  - [ ] Wind whoosh (flight)
+  - [ ] Takeoff sound
+  - [ ] Landing impact (3 variations)
+  - [ ] Perfect timing chime
+  - [ ] UI click sounds
+  - [ ] Background music (2 tracks)
+- [ ] Implement audio manager
+- [ ] Add volume controls to settings
+- [ ] Implement mute toggle
+- [ ] Test cross-browser audio support
+
+**Deliverables**:
+- Complete audio system
+- All game actions have sound feedback
+
+---
+
+#### Week 8: Visual Polish & Effects
+**Goals**: Enhanced graphics and animations
+
+**Tasks**:
+- [ ] Create additional sprite animations
+  - [ ] Takeoff animation (5 frames)
+  - [ ] Flight animation (4 frames)
+  - [ ] Landing animation (crash vs. success)
+- [ ] Implement particle systems
+  - [ ] Snow particles on ramp
+  - [ ] Wind trails during flight
+  - [ ] Landing impact effects
+- [ ] Add camera effects
+  - [ ] Shake on landing
+  - [ ] Zoom on perfect takeoff
+  - [ ] Pan between players
+- [ ] Polish UI animations
+  - [ ] Score counter tick-up
+  - [ ] Ranking list reorder animation
+  - [ ] Turn indicator animations
+- [ ] Create loading screen
+- [ ] Add transition effects between screens
+
+**Deliverables**:
+- Visually polished game
+- Smooth animations throughout
+
+---
+
+#### Week 9: Social Features & QOL
+**Goals**: Emotes, improvements, bug fixes
+
+**Tasks**:
+- [ ] Implement emote system
+  - [ ] Emote UI buttons (👍🔥😮🎉)
+  - [ ] Broadcast emote events
+  - [ ] Display emotes above player names
+  - [ ] Emote cooldown (prevent spam)
+- [ ] Add player customization
+  - [ ] Username color picker
+  - [ ] Simple avatar selection (6 options)
+  - [ ] Country flag dropdown (optional)
+- [ ] Quality of life improvements
+  - [ ] Rejoin room on disconnect
+  - [ ] Spectator join mid-game
+  - [ ] In-game settings access
+  - [ ] Keyboard shortcuts
+- [ ] Bug fixing sprint
+- [ ] Performance optimization
+  - [ ] Reduce bundle size
+  - [ ] Optimize PixiJS rendering
+  - [ ] WebSocket message compression
+
+**Deliverables**:
+- Social features working
+- Stable, optimized game
+
+---
+
+#### Week 10: Testing & Deployment
+**Goals**: Full testing, MVP launch
+
+**Tasks**:
+- [ ] Comprehensive testing
+  - [ ] Unit tests for physics calculations
+  - [ ] Integration tests for multiplayer flow
+  - [ ] E2E tests for critical paths
+  - [ ] Load testing (50+ concurrent rooms)
+  - [ ] Cross-browser testing
+  - [ ] Mobile device testing
+- [ ] Security audit
+  - [ ] Input validation review
+  - [ ] Anti-cheat verification
+  - [ ] Rate limiting implementation
+- [ ] Deploy backend to production
+  - [ ] Set up hosting (Railway/Render)
+  - [ ] Configure environment variables
+  - [ ] Set up monitoring (logs, errors)
+- [ ] Deploy frontend to production
+  - [ ] Build optimization
+  - [ ] CDN setup
+  - [ ] Domain configuration
+- [ ] Create documentation
+  - [ ] Player guide (How to Play)
+  - [ ] API documentation
+  - [ ] Deployment guide
+- [ ] Soft launch with limited users
+- [ ] Gather feedback and iterate
+
+**Deliverables**:
+- **MVP deployed to production**
+- Tested and stable
+- Documentation complete
+
+---
+
+### Phase 3: Advanced Features (Weeks 11-16)
+
+#### Weeks 11-12: Tournament Mode
+- [ ] Multi-round system (Best of 3/5)
+- [ ] Elimination brackets
+- [ ] Advanced scoring aggregation
+- [ ] Tournament lobbies
+- [ ] Bracket visualization UI
+
+#### Weeks 13-14: Persistence & Accounts
+- [ ] User registration/login (optional)
+- [ ] PostgreSQL/MongoDB setup
+- [ ] Career statistics tracking
+- [ ] Personal best records
+- [ ] Achievement system (25+ achievements)
+- [ ] Global leaderboards
+
+#### Weeks 15-16: Advanced Gameplay
+- [ ] Multiple ski jump hills (Easy/Medium/Hard)
+- [ ] Weather conditions (wind, snow)
+- [ ] Ghost skiers (replay system)
+- [ ] Practice mode with challenges
+- [ ] Customizable physics settings (sandbox mode)
+
+---
+
+### Post-Launch: Ongoing Development
+
+#### Content Updates
+- Seasonal events and themes
+- New ski jump locations
+- Special challenges
+- Limited-time tournaments
+
+#### Community Features
+- Friend system
+- Private leagues
+- Clan/team support
+- Spectator mode for live tournaments
+
+#### Platform Expansion
+- Native mobile apps (React Native)
+- Steam release (Electron wrapper)
+- Console ports consideration
+
+---
+
+## Testing Strategy
+
+### Unit Testing
+
+#### Frontend (Vitest + Vue Test Utils)
+**Coverage targets**: 80%+
+
+**Test Suites**:
+- Physics calculations
+  - Velocity formulas
+  - Angle calculations
+  - Trajectory simulation
+  - Scoring algorithms
+- Game state management (Pinia stores)
+- Vue components (isolated)
+- Utility functions
+
+**Example Tests**:
+```javascript
+describe('Physics Engine', () => {
+  test('calculates ramp velocity correctly', () => {
+    const velocity = calculateRampVelocity(100, 9.81, 0.05);
+    expect(velocity).toBeCloseTo(44.29, 2);
+  });
+  
+  test('optimal angle provides maximum distance', () => {
+    const distances = [];
+    for (let angle = -45; angle <= 45; angle += 5) {
+      distances.push(simulateJump(angle));
+    }
+    const maxDistance = Math.max(...distances);
+    const optimalAngle = distances.indexOf(maxDistance) * 5 - 45;
+    expect(optimalAngle).toBeCloseTo(10, 5);
+  });
+});
+```
+
+#### Backend (Jest)
+**Coverage targets**: 85%+
+
+**Test Suites**:
+- Room management logic
+- Turn rotation system
+- WebSocket event handlers
+- Anti-cheat validation
+- Session management
+
+**Example Tests**:
+```javascript
+describe('Room Manager', () => {
+  test('creates room with valid code', () => {
+    const room = createRoom('Player1', 8);
+    expect(room.roomCode).toHaveLength(6);
+    expect(room.players).toHaveLength(1);
+    expect(room.hostId).toBe('Player1');
+  });
+  
+  test('validates player turn order', () => {
+    const room = createRoomWithPlayers(4);
+    expect(room.turnOrder).toHaveLength(4);
+    expect(new Set(room.turnOrder).size).toBe(4); // No duplicates
+  });
+});
+
+describe('Anti-Cheat', () => {
+  test('rejects impossible jump distances', () => {
+    const jumpData = { distance: 500, velocity: 50 };
+    expect(validateJump(jumpData)).toBe(false);
+  });
+});
+```
+
+### Integration Testing
+
+#### Frontend Integration (Playwright/Cypress)
+**Test Scenarios**:
+- Complete single-player game flow
+- Room creation → lobby → game → results
+- Join room via code
+- Player ready/unready flow
+- Turn rotation with multiple players
+- Spectator view synchronization
+- Reconnection after disconnect
+
+**Example Test**:
+```javascript
+test('multiplayer game flow', async ({ page }) => {
+  // Create room
+  await page.goto('/');
+  await page.click('text=Create Room');
+  await page.fill('input[name="playerName"]', 'TestPlayer');
+  await page.click('button:text("Create")');
+  
+  // Verify lobby
+  await expect(page.locator('.room-code')).toBeVisible();
+  const roomCode = await page.locator('.room-code').textContent();
+  
+  // Mark ready and start (as host with only one player for test)
+  await page.click('button:text("Ready")');
+  await page.click('button:text("Start Game")');
+  
+  // Play through one turn
+  await page.waitForSelector('text=CLICK TO TAKEOFF');
+  await page.click('canvas'); // Takeoff
+  await page.mouse.move(640, 300); // Control angle
+  await page.waitForSelector('text=Distance:');
+  
+  // Verify results
+  await expect(page.locator('.final-distance')).toBeVisible();
+});
+```
+
+#### Backend Integration (Supertest + Socket.io Client)
+**Test Scenarios**:
+- Full room lifecycle
+- Multiple clients in same room
+- Turn-based gameplay synchronization
+- Disconnect/reconnect scenarios
+- Anti-cheat triggers
+
+### End-to-End Testing
+
+#### Full System Tests
+**Scenarios** (using Playwright):
+1. **Happy Path**: 4 players complete a full game
+2. **Host Migration**: Host leaves mid-game
+3. **Disconnect Recovery**: Player disconnects and rejoins
+4. **Concurrent Rooms**: Multiple rooms running simultaneously
+5. **Performance**: 20+ players across different rooms
+
+### Load Testing
+
+#### Tools
+- **Artillery** or **k6** for WebSocket load testing
+
+#### Test Scenarios
+```yaml
+# artillery-config.yml
+config:
+  target: 'wss://your-server.com'
+  phases:
+    - duration: 60
+      arrivalRate: 5  # 5 new connections per second
+    - duration: 120
+      arrivalRate: 20 # Ramp up to 20/second
+  
+scenarios:
+  - name: "Create and join rooms"
+    engine: socketio
+    flow:
+      - emit:
+          channel: "create_room"
+          data: { playerName: "LoadTest-{{ $randomString() }}" }
+      - think: 2
+      - emit:
+          channel: "player_ready"
+```
+
+**Performance Targets**:
+- Support 50+ concurrent rooms (400+ players)
+- < 100ms latency for same-region players
+- < 200ms for cross-region
+- No crashes under load
+- Graceful degradation beyond capacity
+
+### Manual Testing
+
+#### Pre-Launch Checklist
+- [ ] All browsers (Chrome, Firefox, Safari, Edge)
+- [ ] Mobile devices (iOS Safari, Chrome Mobile)
+- [ ] Different screen sizes (1280x720 to 1920x1080+)
+- [ ] Slow network simulation (3G)
+- [ ] High latency simulation (300ms+)
+- [ ] Accessibility review (screen reader, keyboard nav)
+- [ ] Visual polish check (all screens)
+- [ ] Audio on all platforms
+- [ ] Multiplayer with real users (dogfooding)
+
+#### Beta Testing Phase
+- Invite 50-100 external testers
+- Collect feedback via form
+- Monitor error logs and analytics
+- Prioritize bugs and issues
+- Release patches rapidly
+
+---
+
+## Future Enhancements
+
+### Phase 4+ Ideas
+
+#### Gameplay Expansions
+- **New Game Modes**
+  - Time Trial: Beat the clock
+  - Combo Mode: Chain perfect jumps
+  - Distance Challenge: Reach target distance
+  - Survival Mode: Stay in air longest
+  
+- **Advanced Mechanics**
+  - Trick system (grabs, flips during flight)
+  - Wind gusts (random, affects trajectory)
+  - Dynamic weather (changes per round)
+  - Equipment system (different skis, suits)
+
+#### Social & Community
+- **Enhanced Social**
+  - Text chat in rooms
+  - Voice chat (WebRTC)
+  - Friend lists and direct challenges
+  - Clans/teams with shared stats
+  - Spectator mode with commentary tools
+  
+- **Competitive Features**
+  - Ranked ladder system
+  - Seasonal leaderboards
+  - Official tournaments
+  - Replay sharing and voting
+  - "Clip It" moments (auto-highlight reels)
+
+#### Monetization (Optional)
+- **Cosmetic Microtransactions**
+  - Custom skier outfits
+  - Ski trail effects
+  - Victory animations
+  - Emote packs
+  - Season passes (cosmetics only)
+  
+- **Premium Features**
+  - Ad-free experience
+  - Advanced statistics dashboard
+  - Priority server access
+  - Custom room themes
+
+#### Technical Improvements
+- **Performance**
+  - WebAssembly for physics (if needed)
+  - Optimize asset loading (lazy load)
+  - Improve mobile performance
+  
+- **Infrastructure**
+  - Regional servers (EU, NA, ASIA)
+  - Better matchmaking algorithm
+  - Replay storage and playback system
+  - Analytics dashboard (for developers)
+
+#### Platform Ports
+- Progressive Web App (PWA) with offline mode
+- Native iOS app (React Native)
+- Native Android app (React Native)
+- Desktop app (Electron)
+- Potential console ports (Switch, Xbox, PlayStation)
+
+---
+
+## Success Metrics
+
+### Launch KPIs (First 3 Months)
+
+#### User Metrics
+- **Target**: 10,000 total registered players
+- **Target**: 1,000 daily active users (DAU)
+- **Target**: 25% D1 retention, 15% D7 retention
+- **Target**: Average 3.5 games per session
+
+#### Technical Metrics
+- **Target**: 99.5% uptime
+- **Target**: < 2s page load time (P95)
+- **Target**: < 100ms server response time (P95)
+- **Target**: < 1% error rate
+
+#### Engagement Metrics
+- **Target**: 60% of players complete tutorial
+- **Target**: 40% of players create/join multiplayer room
+- **Target**: Average 2.5 players per room
+- **Target**: 70% of started games completed
+
+#### Quality Metrics
+- **Target**: < 50 bug reports per 1000 users
+- **Target**: 4+ star average rating (if applicable)
+- **Target**: < 5% rage quit rate (leave mid-game)
+
+### Long-Term Goals (6-12 Months)
+- 100,000+ total players
+- 10,000+ daily active users
+- Featured on gaming blogs/sites
+- Positive community engagement
+- Self-sustaining player base (organic growth)
+
+---
+
+## Risk Assessment & Mitigation
+
+### Technical Risks
+
+| Risk | Likelihood | Impact | Mitigation |
+|------|------------|--------|------------|
+| Physics feel wrong/not fun | High | High | Extensive playtesting in Week 3, iterate rapidly |
+| WebSocket scaling issues | Medium | High | Load test early, plan Redis integration |
+| Mobile performance poor | Medium | Medium | Optimize from start, test on real devices |
+| Cheating prevalent | Medium | High | Server-side validation, anti-cheat from MVP |
+| Cross-browser issues | Low | Medium | Test all browsers weekly |
+
+### Product Risks
+
+| Risk | Likelihood | Impact | Mitigation |
+|------|------------|--------|------------|
+| Players don't find it fun | Medium | Critical | Validate core loop in Week 2 with testers |
+| Multiplayer too slow/boring | Medium | High | Keep games < 5 minutes, add emotes for engagement |
+| Not enough players for multiplayer | Medium | High | Strong single-player mode, bots (future), marketing |
+| Rooms hard to fill | Medium | Medium | Friend invites, public matchmaking (future) |
+| Too complex for casual players | Low | Medium | Excellent tutorial, gradual complexity |
+
+### Business Risks
+
+| Risk | Likelihood | Impact | Mitigation |
+|------|------------|--------|------------|
+| Server costs too high | Low | Medium | Start small, scale gradually, optimize |
+| No user acquisition | High | High | Social sharing features, viral mechanics |
+| Competing games released | Medium | Low | Focus on unique multiplayer angle |
+| Burnout during development | Medium | High | Realistic timeline, manageable scope |
+
+---
+
+## Appendices
+
+### A. Technology Documentation Links
+- Vue 3: https://vuejs.org/
+- PixiJS: https://pixijs.com/
+- Matter.js: https://brm.io/matter-js/
+- Socket.io: https://socket.io/
+- Howler.js: https://howlerjs.com/
+- Vite: https://vitejs.dev/
+- Pinia: https://pinia.vuejs.org/
+
+### B. Asset Requirements
+
+#### Graphics Assets Needed
+- Skier sprite (32x32, 8 animation frames)
+- Ski slope background (1280x720)
+- Ramp structure
+- Snow particles (8x8)
+- UI elements (buttons, panels, icons)
+- Emote icons (👍🔥😮🎉)
+- Landing effects
+
+#### Audio Assets Needed
+- Wind loop (flight)
+- Takeoff sound
+- Landing impacts (soft, medium, hard)
+- Perfect timing chime
+- UI clicks/hovers
+- Background music (menu, gameplay)
+- Crowd ambiance
+
+### C. Glossary
+
+- **Approach**: First phase where skier slides down ramp
+- **Takeoff**: Second phase where player clicks to launch
+- **Flight**: Third phase where player controls skier angle
+- **Style Points**: Bonus scoring based on technique
+- **Turn**: One player's complete jump in multiplayer
+- **Round**: Complete rotation through all players
+- **Room**: Multiplayer lobby/game instance
+- **Spectator**: Player waiting for their turn, watching others
+- **DNF**: Did Not Finish (disconnected player)
+- **MVP**: Minimum Viable Product
+
+---
+
+## Document Version History
+
+| Version | Date | Author | Changes |
+|---------|------|--------|---------|
+| 1.0 | 2025-09-30 | Initial | Complete PRD & Development Plan |
+
+---
+
+**End of Document**
+
+For questions or clarifications, refer to the project repository or contact the development team.
